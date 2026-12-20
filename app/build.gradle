@@ -1,0 +1,12 @@
+plugins { id 'com.android.application' version '8.7.3' }
+android {
+ namespace 'studio.folio'
+ compileSdk 35
+ defaultConfig {
+  applicationId 'studio.folio'
+  minSdk 26
+  targetSdk 34
+  versionCode 4
+  versionName "1.3"
+ }
+}
