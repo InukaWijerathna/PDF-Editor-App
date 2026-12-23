@@ -7,16 +7,16 @@ const btn=(icon,title,action,cls='round',label='')=>`<button aria-label="${title
 const option=(i,t,a)=>btn(i,t,a,'option',t)
 function toast(s){clearTimeout(timer);$('output').textContent=s;$('output').style.display='block';timer=setTimeout(()=>$('output').style.display='none',2300)}
 function modal(title,body){
- dlg.classList.remove('fullscreen')
+ dlg.classList.remove('fullscreen','reader')
  dlg.innerHTML='<header><h2>'+esc(title)+'</h2>'+btn('x','Close','dlg.close()')+'</header>'+body
  icons();if(!dlg.open)dlg.showModal()
 }
-dlg.onclick=e=>{if(e.target===dlg && e.clientY<dlg.getBoundingClientRect().top)dlg.close()}
-function back(){if(dlg.open)dlg.close();else if(doc)home();else if(query){query='';home()}else return false;return true}
+dlg.onclick=e=>{if(!dlg.oncancel&&e.target===dlg && e.clientY<dlg.getBoundingClientRect().top)dlg.close()}
+function back(){if(dlg.oncancel)return true;if(dlg.open)dlg.close();else if(doc)home();else if(query){query='';home()}else return false;return true}
 const pref=k=>localStorage.getItem(k)
 document.body.classList.toggle('dark',pref('dark')==='yes')
 function settings(){
- modal('Settings',option('moon','Toggle dark mode',"document.body.classList.toggle('dark');localStorage.dark=document.body.classList.contains('dark')?'yes':'no'")+option('trash-2','Clear library','clearAll()')+'<p>PDF Editor 1.3 · Offline PDF editor</p><p>Imported files and edits are stored locally in this app. Save a copy to keep your changes outside PDF Editor. Clearing the library removes all drafts.</p>')
+ modal('Settings',option('moon','Toggle dark mode',"document.body.classList.toggle('dark');localStorage.dark=document.body.classList.contains('dark')?'yes':'no'")+option('trash-2','Clear library','clearAll()')+'<p>PDF Editor 1.7 · Offline PDF editor</p><p>Imported files and edits are stored locally in this app. Save a copy to keep your changes outside PDF Editor. Clearing the library removes all drafts.</p>')
 }
 function request(r){return new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
 const library=()=>db.transaction('docs','readwrite').objectStore('docs')
@@ -123,9 +123,9 @@ async function edit(d){
  main.innerHTML=`<div class="editor"><header>${btn('arrow-left','Library','home()')}<span class="info">${esc(d.name)}</span>${btn('undo-2','Undo','historyStep(undo,redo)')}${btn('redo-2','Redo','historyStep(redo,undo)')}${btn('download','Export','saveMenu()','primary')}</header>
  <div class="stage"></div><div class="nav">${btn('minus','Zoom out','resize(-.25)')}${btn('plus','Zoom in','resize(.25)')}<span class="space"></span>${btn('chevron-left','Previous','go(page-1)')}<button id="count" onclick="manage()"></button>${btn('chevron-right','Next','go(page+1)')}<span class="space"></span>${btn('file-plus-2','Add page','addPageMenu()','insert','Add page')}</div>
  <div class="bar">${[['hand','Move'],['pencil','Draw'],['highlighter','Highlight'],['type','Text'],['pen-line','Sign'],['image','Image'],['eraser','Erase'],['square','Box'],['circle','Oval'],['palette','Style'],['search','Find'],['files','Pages']].map(([i,t])=>btn(i,t,"tool('"+t+"')",'',t)).join('')}</div></div>`
- icons();await render()
+ icons();bindZoom($('.stage'));await render()
 }
-function resize(n){zoom=Math.min(4,Math.max(.5,zoom+n));render()}
+
 function go(n){if(n>=0&&n<doc.pages.length){dlg.close();page=n;render()}}
 function snapshot(){return {page,pages:JSON.stringify(doc.pages)}}
 function change(fn,refresh=true){
@@ -149,10 +149,11 @@ function controls(){
 async function render(){
  let id=++frame,g=cur(),area=$('.stage');draw=null;controls()
  let p=await renders[g.s].getPage(g.i+1),v=p.getViewport({scale:1,rotation:p.rotate+g.r})
+ const requestedZoom=zoom
  let w=Math.min(area.clientWidth-24,(area.clientHeight-24)*v.width/v.height)*zoom
  let c=await raster(p,Math.min(3000/Math.max(v.width,v.height),Math.max(1200,w*2)/v.width),g.r)
- if(id!==frame)return
- area.innerHTML='<div class="sheet"></div>';let sheet=$('.sheet');sheet.style.width=w+'px'
+ if(id!==frame||requestedZoom!==zoom)return
+ area.innerHTML='<div class="sheet"></div>';let sheet=$('.sheet');sheet.dataset.fit=w/requestedZoom;sheet.style.width=w+'px'
  surface=document.createElement('canvas');surface.id='marks';surface.width=c.width;surface.height=c.height
  sheet.append(c,surface);ctx=surface.getContext('2d');controls();paint()
  surface.onpointerdown=begin;surface.onpointermove=drag;surface.onpointerup=end;surface.onpointercancel=()=>{draw=null;paint()}
@@ -160,7 +161,7 @@ async function render(){
 window.onresize=()=>{if(doc&&$('.stage')&&!dlg.open)render()}
 function pos(e,c=surface){let b=c.getBoundingClientRect();return [(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height]}
 function begin(e){
- if(draw)return
+ if(draw||!e.isPrimary)return
  let [x,y]=pos(e)
  if(mode==='Erase'){
  let i=cur().m.findLastIndex(a=>a.points.some(([u,v])=>Math.hypot(u-x,v-y)<.04)||inside(a,x,y))
@@ -298,7 +299,7 @@ async function runFind(){
  for(let [i,g] of doc.pages.entries()){
  if(!out.isConnected)return
  let p=await renders[g.s].getPage(g.i+1),s=(await p.getTextContent()).items.map(t=>t.str).join(' ')
- if(s.toLowerCase().includes(q))html+=option('file','Page '+(i+1),'go('+i+')')
+ if(s.toLowerCase().replace(/\s+/g,' ').includes(q))html+=option('file','Page '+(i+1),'go('+i+')')
  }
  out.innerHTML=html||'<p>No matches in selectable text</p>';icons()
 }
@@ -356,3 +357,78 @@ async function exportPDF(pages,compress=false){
 }
 window.onunhandledrejection=e=>{console.error(e.reason);toast('Operation failed. Check available storage.')}
 start()
+
+// Keep the point beneath the fingers fixed while resizing both page layers.
+function zoomAt(value,x,y,anchor){
+ const area=$('.stage'),sheet=$('.sheet')
+ if(!sheet)return
+ const before=sheet.getBoundingClientRect()
+ const [u,v]=anchor||[(x-before.left)/before.width,(y-before.top)/before.height]
+ zoom=Math.max(1,Math.min(6,value))
+ sheet.style.width=Number(sheet.dataset.fit)*zoom+'px'
+ const after=sheet.getBoundingClientRect()
+ area.scrollBy(after.left+u*after.width-x,after.top+v*after.height-y)
+ let label=$('.zoomLabel')
+ if(!label){
+  label=document.createElement('div');label.className='zoomLabel'
+  area.after(label)
+ }
+ label.textContent=Math.round(zoom*100)+'%'
+ clearTimeout(label.hide);label.hide=setTimeout(()=>label.remove(),850)
+}
+function resize(n){
+ const r=$('.stage').getBoundingClientRect()
+ zoomAt(zoom+n,r.left+r.width/2,r.top+r.height/2)
+ render()
+}
+function bindZoom(area){
+ const pointers=new Map()
+ let pinch=null,press=null,tap=null
+ function gesture(){
+  const [a,b]=pointers.values()
+  return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}
+ }
+ area.addEventListener('pointerdown',e=>{
+  if(!area.firstElementChild||e.button!==0||pointers.size>=2)return
+  const point={x:e.clientX,y:e.clientY,time:performance.now()}
+  pointers.set(e.pointerId,point)
+  if(mode==='Move')area.setPointerCapture(e.pointerId)
+  if(pointers.size===1){press=point;return}
+  press=tap=null
+  if(draw){draw=null;paint()}
+  const {x,y,d}=gesture(),r=area.firstElementChild.getBoundingClientRect()
+  pinch={scale:zoom/d,anchor:[(x-r.left)/r.width,(y-r.top)/r.height]}
+  area.setPointerCapture(e.pointerId)
+  e.stopPropagation()
+ },true)
+ area.addEventListener('pointermove',e=>{
+  const prev=pointers.get(e.pointerId)
+  if(!prev)return
+  const x=e.clientX,y=e.clientY
+  pointers.set(e.pointerId,{x,y})
+  if(pinch){
+   const mid=gesture()
+   zoomAt(mid.d*pinch.scale,mid.x,mid.y,pinch.anchor)
+   e.stopPropagation()
+  }else if(mode==='Move'){
+   if(press&&Math.hypot(x-press.x,y-press.y)>8)press=null
+   area.scrollBy(prev.x-x,prev.y-y)
+  }
+ },true)
+ function finish(e){
+  if(!pointers.delete(e.pointerId))return
+  if(pinch){
+   pinch=null;press=null
+   e.stopPropagation()
+   render()
+  }else if(mode==='Move'&&press&&e.type==='pointerup'&&performance.now()-press.time<300){
+   if(tap&&press.time-tap.time<350&&Math.hypot(press.x-tap.x,press.y-tap.y)<32){
+    zoomAt(zoom>1.01?1:2.5,press.x,press.y)
+    render();tap=null
+   }else tap=press
+  }
+  press=null
+ }
+ area.addEventListener('pointerup',finish,true)
+ area.addEventListener('pointercancel',finish,true)
+}
