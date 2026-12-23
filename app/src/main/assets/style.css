@@ -90,3 +90,4 @@ dialog.fullscreen[open]{position:fixed;inset:0;margin:0;width:100%;height:100%;m
 .cropTools small{margin:0;text-align:center}
 .stage{touch-action:none;overscroll-behavior:none;overflow-anchor:none;position:relative}
 .zoomLabel{position:absolute;top:76px;left:50%;transform:translateX(-50%);background:#171717de;color:white;font:13px monospace;padding:8px 14px;border-radius:20px;pointer-events:none}
+.home footer{margin-top:24px;font:12px monospace;color:var(--fg);opacity:.5}
