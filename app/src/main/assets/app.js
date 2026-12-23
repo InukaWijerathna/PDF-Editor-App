@@ -51,7 +51,7 @@ async function home(){
  main.innerHTML=`<div class="home"><header><h1>PDF Editor</h1>${btn('search','Search','search()')}${btn('settings-2','Settings','settings()')}</header>
  <button class="hero" onclick="pick()"><span><i data-lucide="plus"></i></span><strong>Open PDF</strong><div class="paper back"></div><div class="paper"></div><b>PDF</b></button>
  <div class="section"><h2>Quick tools</h2>${btn('arrow-up-right','All tools',"modal('All tools',grid(true))",'','All tools')}</div>${grid()}
- <div class="section"><h2>Recent files</h2>${btn('arrow-down-up','Sort','sort=!sort;list()','','<span id="order"></span>')}</div><div id="list"></div></div>`
+ <div class="section"><h2>Recent files</h2>${btn('arrow-down-up','Sort','sort=!sort;list()','','<span id="order"></span>')}</div><div id="list"></div><footer>@InukaWijerathna</footer></div>`
  list()
 }
 function search(){modal('Search files','<input placeholder="File name" oninput="list(this.value)" autofocus><div id="results"></div>');list('')}
