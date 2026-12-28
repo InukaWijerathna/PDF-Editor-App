@@ -16,7 +16,7 @@ function back(){if(dlg.oncancel)return true;if(dlg.open)dlg.close();else if(doc)
 const pref=k=>localStorage.getItem(k)
 document.body.classList.toggle('dark',pref('dark')==='yes')
 function settings(){
- modal('Settings',option('moon','Toggle dark mode',"document.body.classList.toggle('dark');localStorage.dark=document.body.classList.contains('dark')?'yes':'no'")+option('trash-2','Clear library','clearAll()')+'<p>PDF Editor 1.7 · Offline PDF editor</p><p>Imported files and edits are stored locally in this app. Save a copy to keep your changes outside PDF Editor. Clearing the library removes all drafts.</p>')
+ modal('Settings',option('moon','Toggle dark mode',"document.body.classList.toggle('dark');localStorage.dark=document.body.classList.contains('dark')?'yes':'no'")+option('trash-2','Clear library','clearAll()')+'<p>PDF Editor 1.7.1 · Offline PDF editor</p><p>Imported files and edits are stored locally in this app. Save a copy to keep your changes outside PDF Editor. Clearing the library removes all drafts.</p>')
 }
 function request(r){return new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
 const library=()=>db.transaction('docs','readwrite').objectStore('docs')
