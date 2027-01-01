@@ -21,3 +21,9 @@ Camera and gallery scans start with a four-corner selection. Use a contrasting s
 In Move mode, pinch to zoom, drag to pan, or double-tap to alternate between 2.5× and fit page. The plus and minus buttons adjust zoom from 1× to 6×. Zoom affects only the view. Scans are image-only. Find searches text already present in PDF files.
 
 Scan filters include Original, Clean, Bold, B&W, Gray and Color+. Select a filter to preview before saving.
+
+## Copyright and source availability
+
+Copyright © 2027 Inuka Wijerathna. All rights reserved to the original work.
+
+Source code is provided for reference. No open-source license is granted. Third-party components remain subject to their respective licenses.
