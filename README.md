@@ -1,14 +1,12 @@
 # PDF Editor
 
-Part of **Android Suite** — a collection of independent, focused Android applications.
-
 Open this folder in Android Studio with SDK 35, Gradle 8.9 and JDK 17. Sync and run the app module. Use a current Android System WebView. All runtime assets and license files are in app/src/main/assets. No server or npm install is needed.
 
 Open a PDF or try a sample. Swipe the bottom tool strip for more tools. Tap the page counter for page management. The download button exports a copy. Save important drafts outside the app before clearing app data or uninstalling.
 
 Annotations are flattened on export. The eraser removes PDF Editor additions only. Existing text is searchable but cannot be reflowed or replaced. Do not use drawing tools for secure redaction. Export may discard forms, bookmarks and digital signatures. Encrypted files are unsupported. Documents and exports are processed in memory, so large files can exceed device limits.
 
-The source is prepared for v1.7.1. Earlier APK testing used a debug-signed build; device validation and a signed release are still pending. See [release history](https://github.com/InukaWijerathna/android_PDF-Editor/releases).
+Release v1.7.1 lists `PDFEditor-v1.7.1.apk` and `SHA256SUMS.txt`. Earlier APK testing used a debug-signed build; further physical-device validation is welcome. See [release history](https://github.com/InukaWijerathna/PDF-Editor-App/releases).
 
 ## Scanning in 1.1
 Choose Scan under Quick tools. Use the Android camera or select a photo. Drag the corners to crop and select a filter. Rotate before cropping. Scan more keeps the current image in memory. Create PDF saves the batch as a local draft and opens it for editing and export.
